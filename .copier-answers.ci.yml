@@ -1,5 +1,5 @@
 # Changes here will be overwritten by Copier; NEVER EDIT MANUALLY
-_commit: v0.12.0-4-gc573ed0
+_commit: v0.12.0-10-geb883b3
 _src_path: gh:athackst/ci
 automerge_mode: poll
 do_releases: false

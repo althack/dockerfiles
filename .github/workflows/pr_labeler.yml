@@ -4,10 +4,12 @@
 name: PR Labeler
 
 on:
-  pull_request_target:
+  pull_request:
 
 jobs:
   pr-label:
+    # Fork pull_request runs have a read-only token and no CI_BOT_TOKEN.
+    if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
     permissions:
       contents: read
       pull-requests: write
