@@ -4,21 +4,22 @@
 name: PR Automerge
 
 on:
-  pull_request_target:
+  pull_request:
     types:
+      - opened
+      - reopened
       - labeled
       - unlabeled
       - ready_for_review
       - synchronize
 
-concurrency:
-  # Queue PR updates and label bursts so required checks are not left cancelled. Poll mode
-  # rechecks the live PR state and automerge label immediately before merging.
-  group: "pr-automerge-${{ github.event.pull_request.number || github.ref }}"
-  cancel-in-progress: false
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
 
 jobs:
   pr-automerge:
+    if: ${{ github.event_name == 'pull_request' && github.event.pull_request.state == 'open' && github.event.pull_request.head.repo.full_name == github.repository }}
     permissions:
       contents: write
       pull-requests: write
@@ -26,6 +27,24 @@ jobs:
     cache-mode: read
     uses: athackst/ci/.github/workflows/automerge.yml@main
     with:
+      pr-number: ${{ github.event.pull_request.number }}
+      head-sha: ${{ github.event.pull_request.head.sha }}
       automerge-mode: poll
     secrets:
-      token: ${{ secrets.CI_BOT_TOKEN }}
+      token: ${{ github.token }}
+
+  sweep:
+    if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
+    concurrency:
+      group: automerge-sweep
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      pull-requests: write
+      checks: read
+    cache-mode: read
+    uses: athackst/ci/.github/workflows/automerge_sweep.yml@main
+    with:
+      automerge-mode: poll
+    secrets:
+      token: ${{ github.token }}
